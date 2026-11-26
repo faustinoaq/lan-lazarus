@@ -27,7 +27,7 @@ echo 'RPI_HOST=mi-raspberry' > deploy.env
 ./install.sh
 ```
 
-Se instala en `/opt/rpi-wol` como el servicio `rpi-wol` en el puerto 8080. La lista de PCs se guarda en `/var/lib/rpi-wol/pcs.json`. Si tu red no es `192.168.1.0/24`, cambia `LAN_CIDR` en `rpi-wol.service`. Por defecto escucha solo en la IP de Tailscale (`BIND=tailscale`); con `BIND=0.0.0.0` también queda abierto a la LAN.
+Se instala en `/opt/rpi-wol` como el servicio `rpi-wol` en el puerto 8080. La lista de PCs se guarda en `/var/lib/rpi-wol/pcs.json` y el registro del panel en `/var/lib/rpi-wol/events.jsonl` (últimos 1000 eventos; al llenarse rota a `events.jsonl.1`). El detalle completo queda en el journal: `journalctl -u rpi-wol`. Si tu red no es `192.168.1.0/24`, cambia `LAN_CIDR` en `rpi-wol.service`. Por defecto escucha solo en la IP de Tailscale (`BIND=tailscale`); con `BIND=0.0.0.0` también queda abierto a la LAN.
 
 ## Windows (`windows/`, opcional)
 

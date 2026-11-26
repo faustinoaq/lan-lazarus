@@ -15,6 +15,7 @@ import subprocess
 import threading
 import time
 import urllib.request
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +35,8 @@ STATE = Path(os.environ.get("STATE_DIRECTORY", Path(__file__).resolve().parent /
 STATE.mkdir(parents=True, exist_ok=True)
 PCS_FILE = STATE / "pcs.json"
 KNOWN_HOSTS = STATE / "known_hosts"
+EVENTS_FILE = STATE / "events.jsonl"   # registro del panel; rota a events.jsonl.1
+EVENTS_MAX = int(os.environ.get("EVENTS_MAX", "1000"))
 
 # Equipos iniciales opcionales (solo si aún no existe pcs.json): JSON en $SEED_FILE
 SEED_FILE = os.environ.get("SEED_FILE", "")
@@ -46,6 +49,9 @@ _wake: dict[str, str] = {}          # id -> hora del último WoL
 _login: dict[str, dict] = {}        # id -> {state, msg, at}
 _shut: dict[str, dict] = {}         # id -> {state, msg, at}
 _scan = {"state": "idle", "at": None, "hosts": []}
+_events: deque = deque(maxlen=EVENTS_MAX)   # registro visible en el panel (los últimos EVENTS_MAX)
+_ev_lock = threading.Lock()
+_ev_lines = 0                               # líneas en EVENTS_FILE (para rotar)
 
 MAC_RE = re.compile(r"^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$|^[0-9A-F]{12}$")
 USER_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.@-]{0,63}$")
@@ -108,6 +114,44 @@ def load():
     else:
         _pcs = [clean_pc(p) for p in SEED]
         save()
+
+
+def load_events():
+    """Carga los últimos EVENTS_MAX eventos de events.jsonl.1 + events.jsonl."""
+    global _ev_lines
+    for f in (EVENTS_FILE.with_name(EVENTS_FILE.name + ".1"), EVENTS_FILE):
+        try:
+            lines = f.read_text().splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                _events.append(json.loads(line))
+            except ValueError:
+                pass
+        if f == EVENTS_FILE:
+            _ev_lines = len(lines)
+
+
+def event(msg: str, pc: dict | None = None, level: str = "info"):
+    """Añade una línea al registro del panel (persistente) y al journal de systemd.
+    Nunca pasar contraseñas aquí."""
+    global _ev_lines
+    e = {"id": 0, "at": now(), "level": level,
+         "pc": pc["name"] if pc else "", "msg": msg}
+    print(f"[{level}] {e['pc'] + ': ' if e['pc'] else ''}{msg}", flush=True)
+    with _ev_lock:
+        e["id"] = (_events[-1]["id"] + 1) if _events else 1
+        _events.append(e)
+        try:
+            if _ev_lines >= EVENTS_MAX:  # rotación: el actual pasa a .1 (se pierde el .1 anterior)
+                EVENTS_FILE.replace(EVENTS_FILE.with_name(EVENTS_FILE.name + ".1"))
+                _ev_lines = 0
+            with EVENTS_FILE.open("a") as f:
+                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+            _ev_lines += 1
+        except OSError as err:
+            print(f"no se pudo escribir {EVENTS_FILE}: {err}", flush=True)
 
 
 def get_pc(pid) -> dict | None:
@@ -208,7 +252,10 @@ def poller():
         if pcs:
             with ThreadPoolExecutor(min(16, len(pcs))) as ex:
                 for pc, st in zip(pcs, ex.map(check, pcs)):
+                    prev = _status.get(pc["id"])
                     _status[pc["id"]] = st
+                    if prev and prev["online"] != st["online"] and get_pc(pc["id"]):
+                        event("encendido (responde en la red)" if st["online"] else "apagado (ya no responde)", pc)
         time.sleep(POLL)
 
 
@@ -248,14 +295,14 @@ def rdp_login(pc: dict, password: str):
                 else:
                     msg = "RDP se cerró: " + (txt.strip().splitlines() or ["sin detalle"])[-1][-160:]
                 L.update(state="error", msg=msg)
-                print("login error:", txt[-800:], flush=True)
+                print("login error:", txt[-800:], flush=True)  # detalle solo en el journal
                 return
             L["msg"] = f"esperando al panel del PC ({int(time.monotonic() - t0)} s)…"
         L.update(state="error", msg="tiempo agotado esperando al panel del PC")
     finally:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGTERM)
-        print(f"login RDP {pc['name']}: {L['state']} {L['msg']}", flush=True)
+        event(f"inicio de sesión RDP: {L['msg']}", pc, "info" if L["state"] == "ok" else "error")
 
 
 ASKPASS = Path("/tmp/rpi-wol-askpass.sh")
@@ -399,14 +446,14 @@ def snapshot() -> dict:
         p["last_wake"] = _wake.get(p["id"])
         p["login"] = _login.get(p["id"], {"state": "idle", "msg": ""})
         p["shutdown_job"] = _shut.get(p["id"])
-    return {"pcs": pcs, "lan": LAN, "time": now()}
+    return {"pcs": pcs, "lan": LAN, "time": now(), "events_rev": _events[-1]["id"] if _events else 0}
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "rpi-wol/2.0"
 
     def log_message(self, fmt, *args):
-        if "/api/pcs" not in (args[0] if args else ""):
+        if not any(x in (args[0] if args else "") for x in ("GET /api/pcs", "GET /api/scan", "GET /api/events")):
             print(f"{self.client_address[0]} {fmt % args}", flush=True)
 
     def _send(self, code, body, ctype="application/json; charset=utf-8"):
@@ -425,6 +472,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, snapshot())
         elif self.path == "/api/scan":
             self._send(200, _scan)
+        elif self.path == "/api/events":  # más reciente primero
+            self._send(200, {"events": list(reversed(_events))})
         elif self.path == "/healthz":
             self._send(200, {"ok": True})
         else:
@@ -442,9 +491,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             return self.route(body)
         except ValueError as e:
+            acc = {"/api/wake": "encender", "/api/shutdown": "apagar", "/api/login": "iniciar sesión"}.get(self.path)
+            if acc:
+                event(f"no se pudo {acc}: {e}", get_pc(body.get("id")), "error")
             return self._send(400, {"ok": False, "error": str(e)})
         except Exception as e:
-            print(f"error {self.path}: {e!r}", flush=True)
+            event(f"error interno en {self.path}: {e!r}", None, "error")
             return self._send(500, {"ok": False, "error": str(e)})
 
     def route(self, body):
@@ -467,7 +519,7 @@ class Handler(BaseHTTPRequestHandler):
                     _pcs.append(pc)
                 save()
             _status[pc["id"]] = check(pc)
-            print(f"guardado {pc['name']} {pc['ip']}", flush=True)
+            event(f"{'editado' if pid else 'agregado'} ({pc['ip']})", pc)
             return self._send(200, {"ok": True, "id": pc["id"]})
 
         pc = get_pc(body.get("id"))
@@ -480,7 +532,7 @@ class Handler(BaseHTTPRequestHandler):
                 save()
             for d in (_status, _wake, _login, _shut):
                 d.pop(pc["id"], None)
-            print(f"eliminado {pc['name']}", flush=True)
+            event("quitado de la lista", pc)
             return self._send(200, {"ok": True})
 
         if path == "/api/wake":
@@ -488,7 +540,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("este equipo no tiene MAC; edítalo para poder encenderlo")
             n = send_wol(pc["mac"], pc["broadcast"])
             _wake[pc["id"]] = now()
-            print(f"WOL {pc['name']} {pc['mac']} ({n} paquetes)", flush=True)
+            event(f"paquete mágico enviado a {pc['mac']} ({n} paquetes)", pc)
             return self._send(200, {"ok": True, "packets": n, "at": _wake[pc["id"]]})
 
         if path == "/api/login":
@@ -501,6 +553,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(409, {"ok": False, "error": "ya hay un inicio de sesión en curso"})
             if panel_up(pc["panel_url"]):
                 return self._send(409, {"ok": False, "error": "ya hay una sesión iniciada"})
+            event(f"iniciando sesión en Windows por RDP como {pc['rdp_user']}", pc)
             threading.Thread(target=rdp_login, args=(pc, pw), daemon=True).start()
             return self._send(200, {"ok": True})
 
@@ -524,7 +577,7 @@ class Handler(BaseHTTPRequestHandler):
                 ok, msg = (shutdown_ssh if method == "ssh" else shutdown_rpc)(pc, user, pw)
                 pw = None
             _shut[pc["id"]] = {"state": "ok" if ok else "error", "msg": msg, "method": method, "at": now()}
-            print(f"apagar {pc['name']} via {method}: {ok} {msg}", flush=True)
+            event(f"apagar por {method}: {msg}", pc, "info" if ok else "error")
             return self._send(200 if ok else 502, {"ok": ok, "msg": msg, "error": None if ok else msg})
 
         return self._send(404, {"ok": False, "error": "not found"})
@@ -532,6 +585,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     load()
+    load_events()
+    event(f"servicio iniciado ({len(_pcs)} equipos)")
     threading.Thread(target=poller, daemon=True).start()
     while True:  # al arrancar, Tailscale puede tardar en tener IP
         ip = BIND
