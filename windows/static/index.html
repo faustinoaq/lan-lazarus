@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del PC</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='10' fill='%23222'/%3E%3Crect x='2' y='3' width='12' height='8' fill='%2300c2ff'/%3E%3Crect x='3' y='4' width='3' height='1' fill='%23b2fff8'/%3E%3Crect x='3' y='6' width='5' height='1' fill='%23b2fff8'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%23ffd500'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%23b2fff8'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23222'/%3E%3Crect x='4' y='14' width='8' height='1' fill='%23222'/%3E%3Crect x='11' y='9' width='2' height='1' fill='%2301c23a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primaryLighter: #cfeaff; --pageBackground: #ffffff; --headerText: #1c3a3a; --bodyText: #373d42;
+    --muted: #6b7378; --highlighter: #cee9ff; --highlighterThree: #ffcfb2; --structureBorder: #e6e6e6;
+    --card: #fafafa; --mediaBorder: #222222; --shadow: #00000059;
+    --on: #01a33a; --off: #c0392b; --wait: #ff8000; --btn: #ffd500; --btnText: #222222; --chip: #c5e8ff; --chipText: #1769aa;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --ui: "Chakra Petch", system-ui, sans-serif;
+    --pixel: "Pixelify Sans", "Chakra Petch", monospace;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primaryLighter: #0b1a26; --pageBackground: #121416; --headerText: #b2fff8; --bodyText: #d3d7da;
+      --muted: #8f989e; --highlighter: #1d4a66; --highlighterThree: #5a3420; --structureBorder: #2a2e31;
+      --card: #1a1d20; --mediaBorder: #000000; --shadow: #000000aa; --chip: #16384f; --chipText: #8fd0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--serif); color: var(--bodyText); background: linear-gradient(180deg, var(--primaryLighter) 0px, var(--pageBackground) 300px) no-repeat; background-color: var(--pageBackground); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  a { color: var(--chipText); }
+  .back { font-family: var(--ui); font-weight: 600; font-size: 15px; text-decoration: none; display: inline-block; margin-bottom: 22px; }
+  .back:hover { text-decoration: underline; }
+  .kicker { font-family: var(--ui); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--pixel); font-weight: 700; font-size: clamp(2.4em, 9vw, 3.5em); line-height: 1.05; color: var(--headerText); margin: 6px 0 10px; text-shadow: 2px 2px var(--highlighterThree); }
+  .byline { font-family: var(--ui); font-size: 15px; color: var(--muted); }
+  h2 { font-family: var(--pixel); font-weight: 500; font-size: 1.9em; line-height: 1; color: var(--headerText); text-shadow: 1px 1px var(--highlighter); border-top: 1px solid var(--structureBorder); margin: 44px 0 6px; padding-top: 26px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h2 small { font-family: var(--ui); font-size: 14px; text-shadow: none; color: var(--muted); font-weight: 400; display: flex; gap: 12px; align-items: center; }
+  .lead { font-size: 1.1em; line-height: 1.7em; margin: 10px 0 18px; }
+
+  .card { background: var(--card); border: 5px solid var(--mediaBorder); box-shadow: 8px 8px var(--shadow); padding: 4px 0; }
+  button, .btn { font-family: var(--ui); font-weight: 700; font-size: 15px; padding: 7px 14px; cursor: pointer; color: var(--btnText); background: var(--btn); border: 3px solid var(--mediaBorder); box-shadow: 3px 3px var(--shadow); text-decoration: none; display: inline-block; line-height: 1.2; transition: transform .06s, box-shadow .06s; white-space: nowrap; }
+  button:hover, .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px var(--shadow); }
+  button:active, .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px var(--shadow); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .ghost { background: var(--pageBackground); color: var(--bodyText); }
+  .danger { background: #ff5a4f; color: #1b0000; }
+  .link { background: none; border: 0; box-shadow: none; padding: 0; color: var(--chipText); font-weight: 600; text-decoration: underline; }
+  .link:hover, .link:active { transform: none; box-shadow: none; }
+
+  .port { display: grid; grid-template-columns: 86px 1fr auto; gap: 6px 16px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--structureBorder); }
+  .port:last-child { border-bottom: 0; }
+  .pnum { font-family: var(--pixel); font-size: 1.6em; color: var(--headerText); }
+  .ptitle { font-family: var(--ui); font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+  .pmeta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; margin-top: 3px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .chip { font-family: var(--ui); font-size: 12px; padding: 2px 7px; background: var(--chip); color: var(--chipText); }
+  .chip.warn { background: #ffe1c2; color: #8a4200; }
+  .chip.ok { background: #c9f5d5; color: #0d6b2c; }
+  .pact { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .empty { padding: 22px 20px; font-family: var(--ui); color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
+  .tile { background: var(--card); border: 3px solid var(--mediaBorder); box-shadow: 4px 4px var(--shadow); padding: 14px 8px 10px; text-align: center; cursor: pointer; font-family: var(--ui); font-size: 13.5px; line-height: 1.25; color: var(--bodyText); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .06s, box-shadow .06s; }
+  .tile:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px var(--shadow); background: var(--highlighter); }
+  .tile:active { transform: translate(3px, 3px); box-shadow: 1px 1px var(--shadow); }
+  .tile img, .tile .ph { width: 40px; height: 40px; image-rendering: auto; }
+  .tile .ph { font-size: 30px; line-height: 40px; }
+  .tile span { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .power { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .power button { font-size: 17px; padding: 12px 22px; box-shadow: 4px 4px var(--shadow); }
+  .power button.link { padding: 0; box-shadow: none; font-size: 15px; }
+  label.tog { font-family: var(--ui); font-size: 14px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(120px); background: var(--mediaBorder); color: #fff; font-family: var(--ui); font-size: 15px; padding: 11px 18px; border: 3px solid var(--btn); box-shadow: 5px 5px var(--shadow); transition: transform .2s; max-width: calc(100vw - 32px); z-index: 10; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
+    background: color-mix(in srgb, var(--mediaBorder) 55%, transparent);
+    background-image: radial-gradient(color-mix(in srgb, var(--pageBackground) 18%, transparent) 1px, transparent 1px); background-size: 6px 6px;
+    animation: fade .12s ease-out; }
+  .modal[hidden] { display: none; }
+  .mbox { width: min(460px, 100%); color: var(--bodyText); background: var(--card); border: 5px solid var(--mediaBorder); box-shadow: 10px 10px var(--shadow); animation: pop .14s steps(3); }
+  .mhead { display: flex; align-items: center; gap: 12px; padding: 18px 22px 0; }
+  .micon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; font-size: 22px; color: #1a1a1a; background: var(--btn); border: 3px solid var(--mediaBorder); }
+  .mbox.is-danger .micon { background: #ff5a4f; }
+  .micon .ico { width: 24px; height: 24px; }
+  .ico { flex: none; vertical-align: -2px; }
+  .mbox.is-danger { border-top-width: 10px; border-top-color: #ff5a4f; }
+  .mtitle { font-family: var(--pixel); font-size: 1.7em; line-height: 1.05; color: var(--headerText); text-shadow: 2px 2px var(--highlighterThree); }
+  .mbody { padding: 14px 22px 4px; font-size: 1.08em; line-height: 1.6; }
+  .mbody code { font-family: var(--mono); font-size: .85em; background: var(--chip); color: var(--chipText); padding: 1px 5px; overflow-wrap: anywhere; }
+  .mact { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 22px 22px; flex-wrap: wrap; }
+  .mact button { font-size: 16px; padding: 10px 18px; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { transform: translate(6px, 6px); box-shadow: 0 0 var(--shadow); } }
+  .chip.wsl { background: #e3d4ff; color: #4b1d95; }
+  @media (prefers-color-scheme: dark) { .chip.wsl { background: #2e1f4d; color: #c9b0ff; } }
+  .ar { display: inline-block; vertical-align: -1px; transition: transform .15s steps(2); }
+  a:hover .ar-l { transform: translateX(-3px); }
+  a:hover .ar-r { transform: translateX(3px); }
+  a:hover .ar-e { transform: translate(2px, -2px); }
+  footer { margin-top: 48px; font-family: var(--ui); font-size: 13px; color: var(--muted); border-top: 1px solid var(--structureBorder); padding-top: 16px; }
+  @media (max-width: 560px) {
+    .port { grid-template-columns: 1fr; padding: 14px 16px; }
+    .pact { justify-content: flex-start; }
+    .card { box-shadow: 5px 5px var(--shadow); }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="{{RPI_URL}}"><svg class="ar ar-l" viewBox="0 0 8 8" width="14" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="1" y="2" width="3" height="1"/><rect x="0" y="3" width="8" height="1"/><rect x="0" y="4" width="8" height="1"/><rect x="1" y="5" width="3" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="3" y="7" width="1" height="1"/></svg>&nbsp; Raspberry Pi · Wake-on-LAN</a>
+  <div class="kicker">{{HOST}} · Tailscale</div>
+  <h1>Panel del PC</h1>
+  <div class="byline">apps web, escritorio y energía — todo por procesos, sin tocar la pantalla</div>
+
+  <h2>Apps web <small><label class="tog"><input type="checkbox" id="all"> todos los puertos</label><button class="ghost" id="rp" title="Actualizar" aria-label="Actualizar"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg></button></small></h2>
+  <p class="lead">Puertos escuchando en este PC. Las que solo escuchan en <em>localhost</em> se pueden <strong>exponer</strong> a Tailscale; quedan recordadas y se reabren solas cuando la app vuelve a arrancar.</p>
+  <div class="card" id="ports"><div class="empty">Escaneando puertos…</div></div>
+
+  <h2>Escritorio <small><button class="ghost" id="rd" title="Actualizar" aria-label="Actualizar"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg></button></small></h2>
+  <p class="lead">Un clic ejecuta el acceso directo en la sesión del PC (como doble clic en el escritorio).</p>
+  <div class="grid" id="desk"></div>
+
+  <h2>Energía</h2>
+  <div class="power">
+    <button class="danger" data-power="shutdown"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="3" width="1" height="6"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg> Apagar</button>
+    <button class="ghost" data-power="restart"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg> Reiniciar</button>
+    <button class="link" id="cancel">cancelar apagado</button>
+  </div>
+
+  <footer>Apagar/Reiniciar espera 5 s y cierra aplicaciones forzosamente. Encenderlo de nuevo: <a href="{{RPI_URL}}">Raspberry Pi</a>.</footer>
+</main>
+<div id="toast"></div>
+<div id="modal" class="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><div class="micon" id="micon">?</div><div class="mtitle" id="mtitle"></div></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mact"><button class="ghost" id="mno">Cancelar</button><button id="myes">Aceptar</button></div>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const ICON_POWER = '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="3" width="1" height="6"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>', ICON_REFRESH = '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let tt;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+  // modal con el mismo estilo de la página (sustituye confirm())
+  function ask({ title, body, ok = 'Aceptar', icon = '?', danger = false }) {
+    return new Promise(resolve => {
+      const m = $('modal'), prev = document.activeElement;
+      $('mtitle').textContent = title; $('mbody').innerHTML = body; $('micon').innerHTML = icon.startsWith('<svg') ? icon : esc(icon);
+      $('myes').textContent = ok; $('myes').className = danger ? 'danger' : '';
+      m.querySelector('.mbox').classList.toggle('is-danger', danger);
+      m.hidden = false; $(danger ? 'mno' : 'myes').focus();
+      const done = v => { m.hidden = true; document.removeEventListener('keydown', key); m.onclick = null; prev?.focus?.(); resolve(v); };
+      const key = e => { if (e.key === 'Escape') done(false); };
+      document.addEventListener('keydown', key);
+      $('myes').onclick = () => done(true); $('mno').onclick = () => done(false);
+      m.onclick = e => { if (e.target === m) done(false); };
+    });
+  }
+  async function post(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'pc-remote', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+
+  // ---------- puertos
+  let ports = [];
+  function renderPorts() {
+    const showAll = $('all').checked;
+    const list = ports.filter(p => showAll || (p.http && !p.system));
+    if (!list.length) { $('ports').innerHTML = `<div class="empty">${showAll ? 'Nada escuchando.' : 'No hay apps web corriendo. Lanza una desde el escritorio ↓'}</div>`; return; }
+    $('ports').innerHTML = list.map(p => {
+      const open = p.forward_url || p.url;
+      const chips = [
+        p.http ? `<span class="chip">HTTP ${esc(p.http.status)}</span>` : '<span class="chip">TCP</span>',
+        p.reach === 'red' ? '<span class="chip ok">red</span>' : '<span class="chip warn">solo localhost</span>',
+        p.forward_url ? `<span class="chip ok">expuesto <svg class="ar" viewBox="0 0 8 8" width="10" height="10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1"/><rect x="4" y="1" width="2" height="1"/><rect x="4" y="2" width="3" height="1"/><rect x="0" y="3" width="8" height="2"/><rect x="4" y="5" width="3" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="4" y="7" width="1" height="1"/></svg> :${esc(new URL(p.forward_url).port)}</span>` : '',
+        p.auto && !p.forward_url ? '<span class="chip">auto-exponer</span>' : '',
+        p.http && /^421/.test(p.http.status) ? '<span class="chip warn" title="La app valida el Host: solo acepta 127.0.0.1, así que exponerla por un puerto no basta">rechaza acceso remoto</span>' : '',
+        p.wsl ? `<span class="chip wsl">WSL · ${esc(p.wsl)}</span>` : '',
+      ].join('');
+      const acts = [
+        open ? `<a class="btn" href="${esc(open)}" target="_blank" rel="noopener">Abrir <svg class="ar ar-e" viewBox="0 0 8 8" width="14" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="1"/><rect x="4" y="1" width="4" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="2" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="1" y="4" width="2" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="0" y="6" width="1" height="1"/></svg></a>` : '',
+        p.forward_url || p.auto
+          ? `<button class="ghost" data-exp="${p.port}" data-on="0">Ocultar</button>`
+          : `<button class="${open ? 'ghost' : ''}" data-exp="${p.port}" data-on="1" data-host="${esc(p.probe_host)}">${p.reach === 'red' ? 'Exponer (alt)' : 'Exponer'}</button>`,
+        p.system ? '' : `<button class="ghost" data-kill="${p.pid}" data-name="${esc(p.name)}" data-wsl="${esc(p.wsl || '')}">Detener</button>`,
+      ].join('');
+      return `<div class="port">
+        <div class="pnum">:${p.port}</div>
+        <div><div class="ptitle">${esc(p.http?.title || p.name)}</div>
+          <div class="pmeta">${esc(p.name)} · pid ${p.pid} · ${esc(p.addrs.join(', '))}${p.cmd ? ' · ' + esc(p.cmd.slice(0, 140)) : ''}</div>
+          <div class="chips">${chips}</div></div>
+        <div class="pact">${acts}</div></div>`;
+    }).join('');
+  }
+  async function loadPorts() {
+    $('rp').disabled = true;
+    try { ports = await (await fetch('/api/ports')).json(); renderPorts(); }
+    catch (e) { $('ports').innerHTML = '<div class="empty">Error leyendo puertos.</div>'; }
+    $('rp').disabled = false;
+  }
+  $('ports').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.exp) {
+        const j = await post('/api/expose', { port: +b.dataset.exp, on: b.dataset.on === '1', host: b.dataset.host });
+        toast(j.url ? `Expuesto en ${j.url}` : 'Ya no está expuesto');
+      } else if (b.dataset.kill) {
+        const where = b.dataset.wsl ? ` en WSL (${esc(b.dataset.wsl)})` : ' y sus procesos hijos';
+        if (!await ask({ title: 'Detener proceso', icon: '■', danger: true, ok: 'Detener',
+            body: `Se cerrará <code>${esc(b.dataset.name)}</code> (pid ${b.dataset.kill})${where}. Lo que no esté guardado en esa app se perderá.` })) { b.disabled = false; return; }
+        await post('/api/kill', { pid: +b.dataset.kill, wsl: b.dataset.wsl || null }); toast(`${b.dataset.name} detenido`);
+      }
+    } catch (err) { toast('Error: ' + err.message); }
+    loadPorts();
+  };
+  $('all').onchange = renderPorts;
+  $('rp').onclick = loadPorts;
+
+  // ---------- escritorio
+  const glyph = i => i.dir ? '📁' : ({ '.txt': '📄', '.xml': '🧾', '.url': '🔗', '.vbs': '📜', '.ps1': '📜', '.bat': '📜' }[i.ext] || '🗔');
+  async function loadDesk(refresh) {
+    $('rd').disabled = true;
+    try {
+      const items = await (await fetch('/api/desktop' + (refresh ? '?refresh' : ''))).json();
+      $('desk').innerHTML = items.map(i => `<div class="tile" data-id="${i.id}" data-name="${esc(i.name)}" title="${esc(i.target ? i.target + ' ' + i.args : i.file)}">
+        ${i.icon ? `<img src="/icon/${i.id}.png" alt="">` : `<div class="ph">${glyph(i)}</div>`}<span>${esc(i.name)}</span></div>`).join('');
+    } catch (e) { $('desk').textContent = 'Error leyendo el escritorio.'; }
+    $('rd').disabled = false;
+  }
+  $('desk').onclick = async e => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    try { await post('/api/launch', { id: t.dataset.id }); toast(`Abriendo ${t.dataset.name}…`); setTimeout(loadPorts, 4000); setTimeout(loadPorts, 10000); }
+    catch (err) { toast('Error: ' + err.message); }
+  };
+  $('rd').onclick = () => loadDesk(true);
+
+  // ---------- energía
+  document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
+    const off = b.dataset.power === 'shutdown';
+    const ok = await ask({
+      title: off ? '¿Apagar el PC?' : '¿Reiniciar el PC?', icon: off ? ICON_POWER : ICON_REFRESH, danger: off, ok: off ? 'Apagar' : 'Reiniciar',
+      body: `Windows ${off ? 'se apagará' : 'se reiniciará'} en <strong>5 segundos</strong> y cerrará las apps a la fuerza: lo que no esté guardado se pierde.` +
+        (off ? ' Para encenderlo de nuevo usa el botón de la Raspberry Pi.' : ' Después hará falta volver a iniciar sesión desde la Raspberry Pi.'),
+    });
+    if (!ok) return;
+    try { await post('/api/power', { action: b.dataset.power }); toast(`${off ? 'Apagando' : 'Reiniciando'} en 5 s… (puedes cancelar)`); }
+    catch (err) { toast('Error: ' + err.message); }
+  });
+  $('cancel').onclick = async () => { try { await post('/api/power/cancel'); toast('Apagado cancelado'); } catch (err) { toast('Error: ' + err.message); } };
+
+  loadPorts(); loadDesk();
+  setInterval(() => { if (!document.hidden) loadPorts(); }, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[Unit]
+Description=Wake-on-LAN web (encender/apagar PCs de la LAN y ver estado)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rpi-wol
+Group=rpi-wol
+WorkingDirectory=/opt/rpi-wol
+ExecStart=/usr/bin/python3 /opt/rpi-wol/app.py
+Environment=BIND=0.0.0.0
+Environment=PORT=8080
+Environment=LAN_CIDR=192.168.1.0/24
+Environment=HOME=/tmp
+StateDirectory=rpi-wol
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

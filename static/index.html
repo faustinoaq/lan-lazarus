@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encender LAN</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%231c3a3a'/%3E%3Crect x='8' y='2' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='7' y='3' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='6' y='4' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='5' y='5' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='4' y='6' width='8' height='1' fill='%23ffd500'/%3E%3Crect x='8' y='7' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='7' y='8' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='6' y='9' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='5' y='10' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='4' y='11' width='3' height='1' fill='%23ffd500'/%3E%3Crect x='4' y='12' width='2' height='1' fill='%23ffd500'/%3E%3Crect x='4' y='13' width='1' height='1' fill='%23ffd500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primaryLighter: #cfeaff;
+    --pageBackground: #ffffff;
+    --headerText: #1c3a3a;
+    --bodyText: #373d42;
+    --muted: #6b7378;
+    --highlighter: #cee9ff;
+    --highlighterThree: #ffcfb2;
+    --structureBorder: #e6e6e6;
+    --card: #fafafa;
+    --mediaBorder: #222222;
+    --shadow: #00000059;
+    --on: #01a33a;
+    --off: #c0392b;
+    --wait: #ff8000;
+    --btn: #ffd500;
+    --btnText: #222222;
+    --danger: #ff5a4f;
+    --chip: #e8eef2;
+    --chipText: #33414a;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --ui: "Chakra Petch", system-ui, sans-serif;
+    --pixel: "Pixelify Sans", "Chakra Petch", monospace;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primaryLighter: #0b1a26;
+      --pageBackground: #121416;
+      --headerText: #b2fff8;
+      --bodyText: #d3d7da;
+      --muted: #8f989e;
+      --highlighter: #1d4a66;
+      --highlighterThree: #5a3420;
+      --structureBorder: #2a2e31;
+      --card: #1a1d20;
+      --mediaBorder: #000000;
+      --shadow: #000000aa;
+      --chip: #263038;
+      --chipText: #c9d4db;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--serif); color: var(--bodyText);
+    background: linear-gradient(180deg, var(--primaryLighter) 0px, var(--pageBackground) 300px) no-repeat;
+    background-color: var(--pageBackground);
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 64px; }
+  .kicker { font-family: var(--ui); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 {
+    font-family: var(--pixel); font-weight: 700; font-size: clamp(2.4em, 9vw, 3.5em); line-height: 1.05;
+    color: var(--headerText); margin: 6px 0 10px; text-shadow: 2px 2px var(--highlighterThree);
+  }
+  .byline { font-family: var(--ui); font-size: 15px; color: var(--muted); margin-bottom: 26px; }
+  h2 {
+    font-family: var(--pixel); font-weight: 500; font-size: 1.9em; line-height: 1;
+    color: var(--headerText); text-shadow: 1px 1px var(--highlighter);
+    border-top: 1px solid var(--structureBorder); margin: 44px 0 6px; padding-top: 26px;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+
+  button, .btn {
+    font-family: var(--ui); font-weight: 700; font-size: 16px; line-height: 1.2;
+    padding: 10px 18px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    color: var(--btnText); background: var(--btn);
+    border: 3px solid var(--mediaBorder); box-shadow: 4px 4px var(--shadow);
+    transition: transform .06s, box-shadow .06s;
+  }
+  button:hover, .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px var(--shadow); }
+  button:active, .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px var(--shadow); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 4px 4px var(--shadow); }
+  .secondary { background: var(--pageBackground); color: var(--bodyText); }
+  .danger { background: var(--danger); color: #1a0505; }
+  .ghost { background: transparent; color: var(--bodyText); box-shadow: none; }
+  .ghost:hover { box-shadow: 3px 3px var(--shadow); }
+  .sm { font-size: 14px; padding: 7px 12px; box-shadow: 3px 3px var(--shadow); }
+  .btn.off { opacity: .45; pointer-events: none; }
+
+  .pcs { display: grid; gap: 22px; }
+  .card { background: var(--card); border: 5px solid var(--mediaBorder); box-shadow: 8px 8px var(--shadow); padding: 20px 22px; }
+  .head { display: flex; align-items: center; gap: 16px; }
+  .dot { width: 24px; height: 24px; flex: none; background: var(--muted); border: 3px solid var(--mediaBorder); }
+  .dot.on { background: var(--on); }
+  .dot.off { background: var(--off); }
+  .dot.wait { background: var(--wait); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .who { min-width: 0; flex: 1; }
+  .name { font-family: var(--pixel); font-size: 1.75em; line-height: 1; color: var(--headerText); overflow-wrap: anywhere; }
+  .state { font-family: var(--ui); font-weight: 700; font-size: 15px; margin-top: 4px; }
+  .state.on { color: var(--on); } .state.off { color: var(--off); } .state.wait { color: var(--wait); }
+  .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 10px; overflow-wrap: anywhere; }
+  .note { font-family: var(--ui); font-size: 14px; color: var(--muted); margin-top: 4px; font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-family: var(--ui); font-size: 12px; font-weight: 600; padding: 2px 8px; background: var(--chip); color: var(--chipText); border: 2px solid var(--mediaBorder); }
+  .chip.win { background: #cfe6ff; color: #0b3a6b; }
+  .chip.lin { background: #ffe6b3; color: #5c3a00; }
+  .chip.pan { background: #c9f7d6; color: #0c4a20; }
+  @media (prefers-color-scheme: dark) {
+    .chip.win { background: #13304d; color: #a9d2ff; }
+    .chip.lin { background: #4a3410; color: #ffd98a; }
+    .chip.pan { background: #123d22; color: #9cf0b6; }
+  }
+  .edit { flex: none; align-self: flex-start; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .msg { font-family: var(--ui); font-size: 14px; margin-top: 12px; }
+  .msg.err { color: var(--off); } .msg.ok { color: var(--on); }
+
+  .login { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--structureBorder); }
+  .login-t { font-family: var(--pixel); font-size: 1.25em; color: var(--headerText); }
+  .hint { font-family: var(--ui); font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  input, select {
+    font: 16px var(--ui); padding: 9px 11px; min-width: 0; width: 100%;
+    border: 3px solid var(--mediaBorder); background: var(--pageBackground); color: var(--bodyText);
+  }
+  .row input { flex: 1 1 200px; width: auto; }
+  input:focus, select:focus { outline: 3px solid var(--btn); outline-offset: 0; }
+
+  .empty { font-family: var(--ui); color: var(--muted); padding: 22px; border: 3px dashed var(--structureBorder); text-align: center; }
+  .log { font-family: var(--mono); font-size: 13.5px; line-height: 1.6; background: var(--card); border-left: 4px solid var(--btn); padding: 10px 14px; margin-top: 12px; max-height: 200px; overflow: auto; white-space: pre-wrap; }
+  .ar { display: inline-block; vertical-align: -1px; transition: transform .15s steps(2); }
+  a:hover .ar-e { transform: translate(2px, -2px); }
+  footer { margin-top: 48px; font-family: var(--ui); font-size: 13px; color: var(--muted); border-top: 1px solid var(--structureBorder); padding-top: 16px; line-height: 1.5; }
+
+  /* toast + modal */
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(140px); background: var(--mediaBorder); color: #fff; font-family: var(--ui); font-size: 15px; padding: 11px 18px; border: 3px solid var(--btn); box-shadow: 5px 5px var(--shadow); transition: transform .2s; max-width: calc(100vw - 32px); z-index: 30; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; overflow: auto;
+    background: color-mix(in srgb, var(--mediaBorder) 55%, transparent);
+    background-image: radial-gradient(color-mix(in srgb, var(--pageBackground) 18%, transparent) 1px, transparent 1px); background-size: 6px 6px;
+    animation: fade .12s ease-out; }
+  .modal[hidden] { display: none; }
+  .mbox { width: min(520px, 100%); color: var(--bodyText); background: var(--card); border: 5px solid var(--mediaBorder); box-shadow: 10px 10px var(--shadow); animation: pop .14s steps(3); }
+  .mbox.wide { width: min(680px, 100%); }
+  .mhead { display: flex; align-items: center; gap: 12px; padding: 18px 22px 0; }
+  .micon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; font-size: 22px; color: #1a1a1a; background: var(--btn); border: 3px solid var(--mediaBorder); }
+  .micon .ico { width: 24px; height: 24px; }
+  .ico { flex: none; }
+  .mbox.is-danger .micon { background: var(--danger); }
+  .mbox.is-danger { border-top-width: 10px; border-top-color: var(--danger); }
+  .mtitle { font-family: var(--pixel); font-size: 1.65em; line-height: 1.05; color: var(--headerText); text-shadow: 2px 2px var(--highlighterThree); }
+  .mbody { padding: 14px 22px 4px; font-size: 1.05em; line-height: 1.55; }
+  .mbody code { font-family: var(--mono); font-size: .85em; background: var(--chip); color: var(--chipText); padding: 1px 5px; overflow-wrap: anywhere; }
+  .merr { font-family: var(--ui); font-size: 14px; color: var(--off); padding: 0 22px; min-height: 0; }
+  .merr:not(:empty) { padding-top: 8px; }
+  .mact { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 22px 22px; flex-wrap: wrap; }
+  .mact .left { margin-right: auto; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { transform: translate(6px, 6px); box-shadow: 0 0 var(--shadow); } }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; font-family: var(--ui); }
+  .form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .form .full { grid-column: 1 / -1; }
+  .form [hidden] { display: none; }
+  .form fieldset { grid-column: 1 / -1; border: 2px dashed var(--structureBorder); padding: 10px 12px 12px; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .form legend { font-family: var(--pixel); font-size: 15px; color: var(--headerText); padding: 0 4px; }
+  .scan { display: grid; gap: 10px; max-height: 55vh; overflow: auto; padding-right: 4px; }
+  .srow { display: flex; align-items: center; gap: 12px; border: 3px solid var(--mediaBorder); background: var(--pageBackground); padding: 10px 12px; }
+  .srow .who { font-family: var(--ui); }
+  .srow b { font-family: var(--pixel); font-weight: 500; font-size: 1.15em; color: var(--headerText); }
+  .srow .meta { margin-top: 2px; }
+  @media (max-width: 520px) {
+    .card { padding: 16px; box-shadow: 5px 5px var(--shadow); }
+    .form, .form fieldset { grid-template-columns: 1fr; }
+    .name { font-size: 1.45em; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Raspberry Pi · Wake-on-LAN</div>
+  <h1>Encender · LAN local</h1>
+  <div class="byline">desde <strong>raspberrypi</strong> | vía Tailscale | <span id="count">—</span></div>
+
+  <div class="toolbar">
+    <button id="add"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></svg> Agregar PC</button>
+    <button id="scanBtn" class="secondary"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="4"/><rect x="7" y="2" width="1" height="4"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="4" height="1"/><rect x="2" y="2" width="1" height="1" opacity=".5"/><rect x="7" y="7" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="11" y="11" width="1" height="1"/></svg> Buscar en la red</button>
+  </div>
+
+  <div class="pcs" id="pcs"><div class="empty">Cargando…</div></div>
+
+  <h2>Registro</h2>
+  <div class="log" id="log"></div>
+
+  <footer>El estado se actualiza solo cada pocos segundos (ping y puertos 22/445/3389/135). El sistema se deduce del TTL del ping: 64 = Linux, 128 = Windows.
+    Tras el paquete mágico un PC suele tardar 15–60 s en responder. Las contraseñas para iniciar sesión o apagar se usan una vez y no se guardan.</footer>
+</main>
+
+<div id="toast"></div>
+<div id="modal" class="modal" hidden>
+  <form class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="mbox" autocomplete="off" novalidate>
+    <div class="mhead"><div class="micon" id="micon">?</div><div class="mtitle" id="mtitle"></div></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="merr" id="merr"></div>
+    <div class="mact" id="mact"></div>
+  </form>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICON = { POWER: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="3" width="1" height="6"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>', EDIT: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="8" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="0" y="11" width="1" height="1"/><rect x="9" y="0" width="2" height="1"/><rect x="10" y="1" width="2" height="1"/></svg>', PLUS: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></svg>', REFRESH: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>' };
+  const LUPA = '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="4"/><rect x="7" y="2" width="1" height="4"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="4" height="1"/><rect x="2" y="2" width="1" height="1" opacity=".5"/><rect x="7" y="7" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="11" y="11" width="1" height="1"/></svg>';
+  const ARROW_E = '<svg class="ar ar-e" viewBox="0 0 8 8" width="12" height="12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="1"/><rect x="7" y="1" width="1" height="5"/><rect x="5" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/></svg>';
+  let data = { pcs: [] }, timer, tt, closeModal = () => {};
+  const lastHtml = new Map();
+  const waking = {};      // id -> ms del WoL
+  const stopping = {};    // id -> ms de la orden de apagado
+
+  function log(msg) { $('log').textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + $('log').textContent; }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3600); }
+  async function post(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'rpi-wol', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+
+  /* Modal con el estilo de la página. buttons: [{label, cls, value, left}]; onSubmit(form) puede lanzar
+     un Error para mostrarlo dentro del modal sin cerrarlo. Devuelve el value del botón pulsado. */
+  function modal({ title, icon = '?', body = '', danger = false, wide = false, buttons, onSubmit, focus }) {
+    buttons = buttons || [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: 'Aceptar', value: true, submit: true }];
+    return new Promise(resolve => {
+      const m = $('modal'), box = $('mbox'), prev = document.activeElement;
+      box.className = 'mbox' + (danger ? ' is-danger' : '') + (wide ? ' wide' : '');
+      $('mtitle').textContent = title; $('micon').innerHTML = icon.startsWith('<svg') ? icon : esc(icon); $('mbody').innerHTML = body; $('merr').textContent = '';
+      $('mact').innerHTML = buttons.map((b, i) => `<button type="${b.submit ? 'submit' : 'button'}" data-i="${i}" class="${b.cls || ''} ${b.left ? 'left' : ''}">${b.label.startsWith('<svg') ? b.label : esc(b.label)}</button>`).join('');
+      m.hidden = false;
+      (box.querySelector(focus || 'input:not([type=hidden]),select') || box.querySelector(danger ? '.ghost' : 'button[type=submit]') || box.querySelector('button'))?.focus();
+      const done = closeModal = v => { m.hidden = true; document.removeEventListener('keydown', key); m.onclick = null; box.onsubmit = null; prev?.focus?.(); resolve(v); };
+      const key = e => { if (e.key === 'Escape') done(false); };
+      document.addEventListener('keydown', key);
+      m.onclick = e => { if (e.target === m) done(false); };
+      const run = async b => {
+        if (!b.submit || !onSubmit) return done(b.value);
+        const btns = $('mact').querySelectorAll('button'); btns.forEach(x => x.disabled = true); $('merr').textContent = '';
+        try { const v = await onSubmit(box, b.value); done(v === undefined ? b.value : v); }
+        catch (err) { $('merr').textContent = '✖ ' + err.message; btns.forEach(x => x.disabled = false); }
+      };
+      $('mact').querySelectorAll('button').forEach(el => { const b = buttons[+el.dataset.i]; if (!b.submit) el.onclick = () => b.action ? b.action(done) : run(b); });
+      box.onsubmit = e => { e.preventDefault(); run(buttons.find(b => b.submit)); };
+    });
+  }
+
+  // ---------------------------------------------------------------- render
+  function view(p) {
+    const s = p.status, now = Date.now();
+    if (s?.online) delete waking[p.id]; else if (s) delete stopping[p.id];
+    if (waking[p.id] && now - waking[p.id] > 150000) { log(`${p.name}: sin respuesta tras 150 s. Revisa BIOS/NIC o vuelve a intentarlo.`); delete waking[p.id]; }
+    let cls = '', txt = 'Comprobando…';
+    if (s?.online) { cls = 'on'; txt = stopping[p.id] ? 'Apagándose…' : 'Encendido'; if (stopping[p.id]) cls = 'wait'; }
+    else if (waking[p.id]) { cls = 'wait'; txt = `Despertando… ${Math.round((now - waking[p.id]) / 1000)} s`; }
+    else if (s) { cls = 'off'; txt = 'Apagado'; }
+    const os = s?.os === 'windows' ? '<span class="chip win">Windows</span>' : s?.os === 'linux' ? '<span class="chip lin">Linux</span>' : '';
+    const chips = [os, s?.panel ? '<span class="chip pan">panel activo</span>' : '',
+      p.mac ? '' : '<span class="chip">sin MAC: no se puede encender</span>',
+      ...(s?.online ? (s.ports || []).map(x => `<span class="chip">:${x}</span>`) : [])].join('');
+    const meta = [p.ip, p.mac || '—', s?.online ? `${s.method} · ${s.latency_ms ?? '?'} ms${s.ttl ? ' · ttl ' + s.ttl : ''}` : null,
+      p.last_wake ? 'WoL ' + p.last_wake.slice(11) : null].filter(Boolean).join('  ·  ');
+    const L = p.login || {};
+    const showLogin = p.rdp_user && p.panel_url && ((s?.online && !s.panel) || L.state === 'running');
+    const J = p.shutdown_job;
+    const canOff = s?.online && (s.shutdown || []).length;
+    const offTitle = !s?.online ? 'ya está apagado' : canOff ? 'vía ' + s.shutdown.join(' / ') : 'sin panel, SSH ni SMB abiertos';
+    return `<div class="card" data-id="${p.id}">
+      <div class="head">
+        <div class="dot ${cls}"></div>
+        <div class="who"><div class="name">${esc(p.name)}</div><div class="state ${cls}">${txt}</div></div>
+        <button class="ghost sm edit" data-act="edit" title="Editar">${ICON.EDIT} Editar</button>
+      </div>
+      ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      <div class="meta">${esc(meta)}</div>
+      ${chips ? `<div class="chips">${chips}</div>` : ''}
+      <div class="actions">
+        <button data-act="wake" ${s?.online || waking[p.id] || !p.mac ? 'disabled' : ''}>⚡ Encender</button>
+        <button data-act="off" class="secondary" ${canOff ? '' : 'disabled'} title="${esc(offTitle)}">${ICON.POWER} Apagar</button>
+        ${p.panel_url ? `<a class="btn secondary ${s?.panel ? '' : 'off'}" href="${esc(p.panel_url)}">🖥 Panel&nbsp;${ARROW_E}</a>` : ''}
+      </div>
+      ${J && Date.now() - Date.parse(J.at) < 120000 ? `<div class="msg ${J.state === 'ok' ? 'ok' : 'err'}">${J.state === 'ok' ? '✔' : '✖'} apagar (${esc(J.method)}): ${esc(J.msg)}</div>` : ''}
+      ${showLogin ? `<form class="login" data-act="login" autocomplete="off">
+        <div class="login-t">Windows está en la pantalla de inicio de sesión</div>
+        <div class="hint">La Pi inicia sesión por Escritorio remoto como <code>${esc(p.rdp_user)}</code>, espera al panel y se desconecta. La sesión queda abierta pero bloqueada en la pantalla del PC.</div>
+        <div class="row"><input type="password" name="pw" placeholder="Contraseña de Windows (no el PIN)" autocomplete="current-password" ${L.state === 'running' ? 'disabled' : ''}>
+          <button ${L.state === 'running' ? 'disabled' : ''}>🔑 Iniciar sesión</button></div>
+        ${L.msg ? `<div class="msg ${L.state === 'error' ? 'err' : L.state === 'ok' ? 'ok' : ''}">${L.state === 'running' ? '⏳' : L.state === 'ok' ? '✔' : '✖'} ${esc(L.msg)}</div>` : ''}
+      </form>` : ''}
+    </div>`;
+  }
+
+  function render() {
+    const box = $('pcs');
+    // no repintar una tarjeta mientras se escribe la contraseña en ella
+    const ae = document.activeElement;
+    const typing = ae && /^(INPUT|SELECT)$/.test(ae.tagName) ? ae.closest('.card')?.dataset.id : null;
+    const on = data.pcs.filter(p => p.status?.online).length;
+    $('count').textContent = `${data.pcs.length} equipos · ${on} encendidos`;
+    if (!data.pcs.length) { box.innerHTML = '<div class="empty">No hay equipos. Usa «Agregar PC» o «Buscar en la red».</div>'; return; }
+    const ids = data.pcs.map(p => p.id).join();
+    if (box.dataset.ids !== ids) { lastHtml.clear(); box.innerHTML = data.pcs.map(p => { const h = view(p); lastHtml.set(p.id, h); return h; }).join(''); box.dataset.ids = ids; return; }
+    for (const p of data.pcs) {
+      if (p.id === typing) continue;
+      const old = box.querySelector(`.card[data-id="${p.id}"]`);
+      const html = view(p);
+      if (old && lastHtml.get(p.id) !== html) { old.outerHTML = html; lastHtml.set(p.id, html); }
+    }
+  }
+
+  async function refresh() {
+    try { data = await (await fetch('/api/pcs', { cache: 'no-store' })).json(); render(); }
+    catch { $('count').textContent = 'sin conexión con la Raspberry Pi'; }
+    clearTimeout(timer);
+    timer = setTimeout(refresh, Object.keys(waking).length || Object.keys(stopping).length ? 2000 : 4000);
+  }
+  const pcById = id => data.pcs.find(p => p.id === id);
+
+  // ---------------------------------------------------------------- acciones por tarjeta
+  $('pcs').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const p = pcById(b.closest('.card').dataset.id); if (!p) return;
+    if (b.dataset.act === 'edit') return pcForm(p);
+    if (b.dataset.act === 'wake') {
+      b.disabled = true;
+      try { const j = await post('/api/wake', { id: p.id }); waking[p.id] = Date.now(); log(`${p.name}: paquete mágico enviado (${j.packets} paquetes).`); }
+      catch (err) { log(`${p.name}: error enviando WoL: ${err.message}`); toast(err.message); }
+      return refresh();
+    }
+    if (b.dataset.act === 'off') return shutdownDialog(p);
+  });
+  $('pcs').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, p = pcById(f.closest('.card').dataset.id), pw = f.pw.value;
+    if (!pw) return f.pw.focus();
+    f.querySelector('button').disabled = true;
+    try { await post('/api/login', { id: p.id, password: pw }); log(`${p.name}: iniciando sesión en Windows por RDP…`); }
+    catch (err) { log(`${p.name}: error iniciando sesión: ${err.message}`); toast(err.message); }
+    f.pw.value = ''; document.activeElement?.blur(); refresh();
+  });
+
+  const METHOD = { panel: 'Panel del PC (PcRemote)', ssh: 'SSH + sudo (Linux)', rpc: 'RPC de Windows (net rpc shutdown)' };
+  async function shutdownDialog(p) {
+    const ms = p.status?.shutdown || [];
+    if (!ms.length) return toast('No hay forma de apagarlo ahora');
+    const needPw = m => m !== 'panel';
+    const body = `<p style="margin:0 0 12px">Se cerrarán las aplicaciones abiertas de <b>${esc(p.name)}</b> sin guardar. Para volver a encenderlo usa ⚡ Encender.</p>
+      <div class="form">
+        ${ms.length > 1 ? `<label class="full">Método<select name="method">${ms.map(m => `<option value="${m}">${esc(METHOD[m])}</option>`).join('')}</select></label>`
+                        : `<input type="hidden" name="method" value="${ms[0]}"><div class="full hint">Método: <b>${esc(METHOD[ms[0]])}</b></div>`}
+        <label class="cred">Usuario<input name="user" value="${esc(p.user || '')}" autocapitalize="off" spellcheck="false"></label>
+        <label class="cred">Contraseña<input name="password" type="password" autocomplete="off"></label>
+        <div class="full hint cred" id="credHint"></div>
+      </div>`;
+    const sync = f => {
+      const m = f.method.value;
+      f.querySelectorAll('.cred').forEach(el => el.hidden = !needPw(m));
+      const h = f.querySelector('#credHint');
+      if (h) h.textContent = m === 'ssh' ? 'Se usa una vez para entrar por SSH y para sudo; no se guarda.' :
+        m === 'rpc' ? 'Cuenta administradora de Windows. Con cuentas locales Windows suele bloquearlo salvo que tenga LocalAccountTokenFilterPolicy=1.' : '';
+    };
+    setTimeout(() => { const f = $('mbox'); sync(f); f.method.onchange = () => sync(f); (needPw(f.method.value) ? f.password : f.querySelector('.ghost'))?.focus(); }, 0);
+    const ok = await modal({
+      title: `¿Apagar ${p.name}?`, icon: ICON.POWER, danger: true, body,
+      buttons: [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: ICON.POWER + ' Apagar', cls: 'danger', value: true, submit: true }],
+      onSubmit: async f => {
+        const m = f.method.value, req = { id: p.id, method: m };
+        if (needPw(m)) { req.user = f.user.value.trim(); req.password = f.password.value; if (!req.password) throw new Error('escribe la contraseña'); }
+        const j = await post('/api/shutdown', req);
+        f.password.value = '';
+        return j.msg;
+      }
+    });
+    if (ok) { stopping[p.id] = Date.now(); log(`${p.name}: ${ok}`); toast(ok); refresh(); }
+  }
+
+  // ---------------------------------------------------------------- agregar / editar
+  function pcForm(p = {}, fromScan = false) {
+    const edit = !!p.id;
+    const v = k => esc(p[k] || '');
+    const body = `<div class="form">
+      <label>Nombre<input name="name" value="${v('name')}" required maxlength="40"></label>
+      <label>IP LAN<input name="ip" value="${v('ip')}" inputmode="decimal" placeholder="192.168.1.x" required></label>
+      <label>MAC (para encender)<input name="mac" value="${v('mac')}" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="characters" spellcheck="false"></label>
+      <label>Usuario para apagar<input name="user" value="${v('user')}" placeholder="SSH o Windows" autocapitalize="off" spellcheck="false"></label>
+      <label class="full">Nota<input name="note" value="${v('note')}" maxlength="120" placeholder="opcional"></label>
+      <fieldset><legend>Panel PcRemote (opcional)</legend>
+        <label class="full">URL del panel<input name="panel_url" value="${v('panel_url')}" placeholder="http://100.x.y.z:8090/" spellcheck="false"></label>
+        <label>Usuario RDP para iniciar sesión<input name="rdp_user" value="${v('rdp_user')}" autocapitalize="off" spellcheck="false"></label>
+        <label>Dominio / equipo<input name="rdp_domain" value="${v('rdp_domain')}" autocapitalize="off" spellcheck="false"></label>
+      </fieldset>
+      <label class="full">Broadcast WoL<input name="broadcast" value="${v('broadcast')}" placeholder="por defecto el de la LAN (${esc((data.lan || '').replace(/\.0\/24$/, '.255'))})"></label>
+    </div>`;
+    const buttons = [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: edit ? 'Guardar' : ICON.PLUS + ' Agregar', value: true, submit: true }];
+    if (edit) buttons.unshift({ label: '🗑 Eliminar', cls: 'danger sm', left: true, action: async done => { done(false); delPc(p); } });
+    return modal({
+      title: edit ? `Editar ${p.name}` : fromScan ? 'Agregar equipo encontrado' : 'Agregar PC', icon: edit ? ICON.EDIT : ICON.PLUS, body, buttons,
+      onSubmit: async f => {
+        const d = Object.fromEntries(new FormData(f)); if (edit) d.id = p.id;
+        await post('/api/pcs/save', d);
+        log(`${d.name}: ${edit ? 'guardado' : 'agregado'}.`); toast(`${d.name} ${edit ? 'guardado' : 'agregado'}`);
+        $('pcs').dataset.ids = ''; refresh();
+      }
+    });
+  }
+  async function delPc(p) {
+    const ok = await modal({ title: `¿Quitar ${p.name}?`, icon: '🗑', danger: true,
+      body: `<p style="margin:0">Se quita de la lista de la Pi. No toca al equipo.</p>`,
+      buttons: [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: '🗑 Quitar', cls: 'danger', value: true, submit: true }],
+      onSubmit: () => post('/api/pcs/delete', { id: p.id }).then(() => true) });
+    if (ok) { log(`${p.name}: quitado.`); refresh(); }
+  }
+  $('add').onclick = () => pcForm();
+
+  // ---------------------------------------------------------------- buscar en la red
+  async function scanDialog() {
+    let poll;
+    const draw = s => {
+      if (!$('scanList')) return;
+      if (s.state === 'running' || s.state === 'idle') { $('scanList').innerHTML = `<div class="empty">⏳ Haciendo ping a ${esc(data.lan)} y leyendo la tabla ARP… (unos segundos)</div>`; return; }
+      if (s.state === 'error') { $('scanList').innerHTML = `<div class="empty">✖ ${esc(s.msg)}</div>`; return; }
+      $('scanList').innerHTML = s.hosts.map((h, i) => `<div class="srow">
+        <div class="who"><b>${esc(h.name || h.ip)}</b> ${h.os === 'windows' ? '<span class="chip win">Windows</span>' : h.os === 'linux' ? '<span class="chip lin">Linux</span>' : ''}
+          <div class="meta">${esc(h.ip)} · ${esc(h.mac || 'MAC desconocida')}${h.ports.length ? ' · ' + h.ports.map(x => ':' + x).join(' ') : ''}</div></div>
+        ${h.known ? '<span class="chip pan">ya en la lista</span>' : `<button type="button" class="sm" data-add="${i}">＋ Agregar</button>`}
+      </div>`).join('') || '<div class="empty">No se encontró nada.</div>';
+      $('scanList').querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+        const h = s.hosts[+b.dataset.add]; clearInterval(poll);
+        closeModal(false); // cierra este modal y abre el formulario
+        setTimeout(() => pcForm({ name: (h.name || '').split('.')[0] || h.ip, ip: h.ip, mac: h.mac }, true), 0);
+      });
+    };
+    const tick = async () => { const s = await (await fetch('/api/scan', { cache: 'no-store' })).json(); draw(s); if (s.state !== 'running') clearInterval(poll); };
+    const pr = modal({ title: 'Buscar en la red', icon: LUPA, wide: true, body: `<div class="hint" style="margin:0 0 10px">Equipos que responden ahora mismo. Los apagados no aparecen; si conoces su MAC, agrégalos a mano.</div><div class="scan" id="scanList"></div>`,
+      buttons: [{ label: ICON.REFRESH + ' Repetir', cls: 'secondary', action: async () => { await post('/api/scan'); draw({ state: 'running' }); clearInterval(poll); poll = setInterval(tick, 1200); } },
+                { label: 'Cerrar', value: false, submit: true }] });
+    try { await post('/api/scan'); } catch (err) { toast(err.message); }
+    draw({ state: 'running' }); poll = setInterval(tick, 1200);
+    await pr; clearInterval(poll);
+  }
+  $('scanBtn').onclick = scanDialog;
+
+  refresh();
+</script>
+</body>
+</html>
