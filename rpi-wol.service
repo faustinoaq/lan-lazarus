@@ -9,7 +9,8 @@ User=rpi-wol
 Group=rpi-wol
 WorkingDirectory=/opt/rpi-wol
 ExecStart=/usr/bin/python3 /opt/rpi-wol/app.py
-Environment=BIND=0.0.0.0
+# "tailscale" = solo la IP de Tailscale; 0.0.0.0 la abre también a la LAN (sin login)
+Environment=BIND=tailscale
 Environment=PORT=8080
 Environment=LAN_CIDR=192.168.1.0/24
 Environment=HOME=/tmp

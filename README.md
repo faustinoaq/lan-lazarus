@@ -27,7 +27,7 @@ echo 'RPI_HOST=mi-raspberry' > deploy.env
 ./install.sh
 ```
 
-Se instala en `/opt/rpi-wol` como el servicio `rpi-wol` en el puerto 8080. La lista de PCs se guarda en `/var/lib/rpi-wol/pcs.json`. Si tu red no es `192.168.1.0/24`, cambia `LAN_CIDR` en `rpi-wol.service`.
+Se instala en `/opt/rpi-wol` como el servicio `rpi-wol` en el puerto 8080. La lista de PCs se guarda en `/var/lib/rpi-wol/pcs.json`. Si tu red no es `192.168.1.0/24`, cambia `LAN_CIDR` en `rpi-wol.service`. Por defecto escucha solo en la IP de Tailscale (`BIND=tailscale`); con `BIND=0.0.0.0` también queda abierto a la LAN.
 
 ## Windows (`windows/`, opcional)
 
@@ -48,6 +48,8 @@ Configuración opcional en `%LOCALAPPDATA%\PcRemote\config.json`:
 ```json
 { "bind_ip": "100.x.y.z", "port": 8090, "rpi_url": "http://100.a.b.c:8080/" }
 ```
+
+El panel solo escucha en la IP de Tailscale. Si usas ACLs en Tailscale, la Pi necesita acceso a `tcp:8090` del PC.
 
 - `windows/rdp-setup.ps1 -Allow <ips-de-la-pi>` abre el puerto 3389 solo a la Pi. Ejecútalo como administrador.
 - `check-pc.ps1` revisa la configuración de Wake-on-LAN en Windows.

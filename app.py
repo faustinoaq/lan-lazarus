@@ -20,7 +20,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-BIND = os.environ.get("BIND", "0.0.0.0")
+# BIND=tailscale escucha solo en la IPv4 de Tailscale (no accesible desde la LAN).
+BIND = os.environ.get("BIND", "tailscale")
 PORT = int(os.environ.get("PORT", "8080"))
 LAN = os.environ.get("LAN_CIDR", "192.168.1.0/24")
 DEFAULT_BCAST = str(ipaddress.ip_network(LAN, strict=False).broadcast_address)
@@ -532,5 +533,16 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     load()
     threading.Thread(target=poller, daemon=True).start()
-    print(f"rpi-wol escuchando en {BIND}:{PORT}; {len(_pcs)} equipos en {PCS_FILE}", flush=True)
-    ThreadingHTTPServer((BIND, PORT), Handler).serve_forever()
+    while True:  # al arrancar, Tailscale puede tardar en tener IP
+        ip = BIND
+        try:
+            if ip == "tailscale":
+                ip = subprocess.run(["tailscale", "ip", "-4"], capture_output=True, text=True,
+                                    timeout=10).stdout.split()[0]
+            srv = ThreadingHTTPServer((ip, PORT), Handler)
+        except Exception as e:
+            print(f"no se pudo escuchar en {ip}:{PORT} ({e}); reintento en 5 s", flush=True)
+            time.sleep(5)
+            continue
+        print(f"rpi-wol escuchando en {ip}:{PORT}; {len(_pcs)} equipos en {PCS_FILE}", flush=True)
+        srv.serve_forever()
