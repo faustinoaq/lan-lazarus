@@ -183,7 +183,7 @@
 <main>
   <div class="kicker">Raspberry Pi · Wake-on-LAN</div>
   <h1>Encender · LAN local</h1>
-  <div class="byline">desde <strong>raspberrypi</strong> | vía Tailscale | <span id="count">—</span></div>
+  <div class="byline">desde <strong>raspberrypi</strong> | vía Tailscale | <span id="count">-</span></div>
 
   <div class="toolbar">
     <button id="add"><svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></svg> Agregar PC</button>
@@ -280,7 +280,7 @@
     const chips = [os, s?.panel ? '<span class="chip pan">panel activo</span>' : '',
       p.mac ? '' : '<span class="chip">sin MAC: no se puede encender</span>',
       ...(s?.online ? (s.ports || []).map(x => `<span class="chip">:${x}</span>`) : [])].join('');
-    const meta = [p.ip, p.mac || '—', s?.online ? `${s.method} · ${s.latency_ms ?? '?'} ms${s.ttl ? ' · ttl ' + s.ttl : ''}` : null,
+    const meta = [p.ip, p.mac || 'sin MAC', s?.online ? `${s.method} · ${s.latency_ms ?? '?'} ms${s.ttl ? ' · ttl ' + s.ttl : ''}` : null,
       p.last_wake ? 'WoL ' + p.last_wake.slice(11) : null].filter(Boolean).join('  ·  ');
     const L = p.login || {};
     const showLogin = p.rdp_user && p.panel_url && ((s?.online && !s.panel) || L.state === 'running');
