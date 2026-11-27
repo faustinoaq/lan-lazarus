@@ -150,6 +150,7 @@
   .micon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; font-size: 22px; color: #1a1a1a; background: var(--btn); border: 3px solid var(--mediaBorder); }
   .micon .ico { width: 24px; height: 24px; }
   .ico { flex: none; }
+  .msg .ico, .empty .ico { vertical-align: -3px; margin-right: 2px; }
   .mbox.is-danger .micon { background: var(--danger); }
   .mbox.is-danger { border-top-width: 10px; border-top-color: var(--danger); }
   .mtitle { font-family: var(--pixel); font-size: 1.65em; line-height: 1.05; color: var(--headerText); text-shadow: 2px 2px var(--highlighterThree); }
@@ -213,6 +214,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICON = { POWER: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="3" width="1" height="6"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>', EDIT: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="8" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="7" y="2" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="0" y="11" width="1" height="1"/><rect x="9" y="0" width="2" height="1"/><rect x="10" y="1" width="2" height="1"/></svg>', PLUS: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></svg>', REFRESH: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="5" height="1"/><rect x="8" y="0" width="1" height="4"/><rect x="7" y="3" width="3" height="1"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="3" width="1" height="6"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="10" width="6" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>' };
+  const IC = { BOLT: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="3" height="1"/><rect x="6" y="1" width="3" height="1"/><rect x="5" y="2" width="3" height="1"/><rect x="4" y="3" width="3" height="1"/><rect x="3" y="4" width="3" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="6" y="6" width="3" height="1"/><rect x="5" y="7" width="3" height="1"/><rect x="4" y="8" width="3" height="1"/><rect x="3" y="9" width="3" height="1"/><rect x="2" y="10" width="3" height="1"/><rect x="2" y="11" width="2" height="1"/></svg>', MONITOR: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="12" height="2"/><rect x="0" y="3" width="1" height="5"/><rect x="11" y="3" width="1" height="5"/><rect x="0" y="8" width="12" height="1"/><rect x="5" y="9" width="2" height="1"/><rect x="3" y="10" width="6" height="2"/></svg>', KEY: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="3" width="4" height="1"/><rect x="1" y="8" width="4" height="1"/><rect x="0" y="4" width="1" height="4"/><rect x="5" y="4" width="1" height="4"/><rect x="6" y="5" width="6" height="2"/><rect x="8" y="7" width="1" height="2"/><rect x="10" y="7" width="2" height="2"/></svg>', TRASH: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="0" y="2" width="12" height="1"/><rect x="1" y="3" width="1" height="8"/><rect x="10" y="3" width="1" height="8"/><rect x="2" y="11" width="8" height="1"/><rect x="4" y="4" width="1" height="6"/><rect x="7" y="4" width="1" height="6"/></svg>', WAIT: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="10" height="1"/><rect x="1" y="11" width="10" height="1"/><rect x="2" y="1" width="1" height="2"/><rect x="9" y="1" width="1" height="2"/><rect x="3" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="2"/><rect x="9" y="9" width="1" height="2"/><rect x="3" y="2" width="6" height="1"/><rect x="4" y="3" width="4" height="1"/><rect x="4" y="9" width="4" height="1"/><rect x="3" y="10" width="6" height="1"/></svg>', CHECK: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="6" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="4" y="7" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="5" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="8" y="3" width="2" height="2"/><rect x="9" y="2" width="2" height="2"/></svg>', CROSS: '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="1" y="9" width="2" height="2"/><rect x="2" y="8" width="2" height="2"/><rect x="3" y="7" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="6" y="4" width="2" height="2"/><rect x="7" y="3" width="2" height="2"/><rect x="8" y="2" width="2" height="2"/><rect x="9" y="1" width="2" height="2"/></svg>' };
   const LUPA = '<svg class="ico" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="4"/><rect x="7" y="2" width="1" height="4"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="4" height="1"/><rect x="2" y="2" width="1" height="1" opacity=".5"/><rect x="7" y="7" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="11" y="11" width="1" height="1"/></svg>';
   const ARROW_E = '<svg class="ar ar-e" viewBox="0 0 8 8" width="12" height="12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="1"/><rect x="7" y="1" width="1" height="5"/><rect x="5" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/></svg>';
   let data = { pcs: [] }, timer, tt, closeModal = () => {};
@@ -260,7 +262,7 @@
         if (!b.submit || !onSubmit) return done(b.value);
         const btns = $('mact').querySelectorAll('button'); btns.forEach(x => x.disabled = true); $('merr').textContent = '';
         try { const v = await onSubmit(box, b.value); done(v === undefined ? b.value : v); }
-        catch (err) { $('merr').textContent = '✖ ' + err.message; btns.forEach(x => x.disabled = false); }
+        catch (err) { $('merr').innerHTML = IC.CROSS + ' ' + esc(err.message); btns.forEach(x => x.disabled = false); }
       };
       $('mact').querySelectorAll('button').forEach(el => { const b = buttons[+el.dataset.i]; if (!b.submit) el.onclick = () => b.action ? b.action(done) : run(b); });
       box.onsubmit = e => { e.preventDefault(); run(buttons.find(b => b.submit)); };
@@ -297,17 +299,17 @@
       <div class="meta">${esc(meta)}</div>
       ${chips ? `<div class="chips">${chips}</div>` : ''}
       <div class="actions">
-        <button data-act="wake" ${s?.online || waking[p.id] || !p.mac ? 'disabled' : ''}>⚡ Encender</button>
+        <button data-act="wake" ${s?.online || waking[p.id] || !p.mac ? 'disabled' : ''}>${IC.BOLT} Encender</button>
         <button data-act="off" class="secondary" ${canOff ? '' : 'disabled'} title="${esc(offTitle)}">${ICON.POWER} Apagar</button>
-        ${p.panel_url ? `<a class="btn secondary ${s?.panel ? '' : 'off'}" href="${esc(p.panel_url)}">🖥 Panel&nbsp;${ARROW_E}</a>` : ''}
+        ${p.panel_url ? `<a class="btn secondary ${s?.panel ? '' : 'off'}" href="${esc(p.panel_url)}">${IC.MONITOR} Panel&nbsp;${ARROW_E}</a>` : ''}
       </div>
-      ${J && Date.now() - Date.parse(J.at) < 120000 ? `<div class="msg ${J.state === 'ok' ? 'ok' : 'err'}">${J.state === 'ok' ? '✔' : '✖'} apagar (${esc(J.method)}): ${esc(J.msg)}</div>` : ''}
+      ${J && Date.now() - Date.parse(J.at) < 120000 ? `<div class="msg ${J.state === 'ok' ? 'ok' : 'err'}">${J.state === 'ok' ? IC.CHECK : IC.CROSS} apagar (${esc(J.method)}): ${esc(J.msg)}</div>` : ''}
       ${showLogin ? `<form class="login" data-act="login" autocomplete="off">
         <div class="login-t">Windows está en la pantalla de inicio de sesión</div>
         <div class="hint">La Pi inicia sesión por Escritorio remoto como <code>${esc(p.rdp_user)}</code>, espera al panel y se desconecta. La sesión queda abierta pero bloqueada en la pantalla del PC.</div>
         <div class="row"><input type="password" name="pw" placeholder="Contraseña de Windows (no el PIN)" autocomplete="current-password" ${L.state === 'running' ? 'disabled' : ''}>
-          <button ${L.state === 'running' ? 'disabled' : ''}>🔑 Iniciar sesión</button></div>
-        ${L.msg ? `<div class="msg ${L.state === 'error' ? 'err' : L.state === 'ok' ? 'ok' : ''}">${L.state === 'running' ? '⏳' : L.state === 'ok' ? '✔' : '✖'} ${esc(L.msg)}</div>` : ''}
+          <button ${L.state === 'running' ? 'disabled' : ''}>${IC.KEY} Iniciar sesión</button></div>
+        ${L.msg ? `<div class="msg ${L.state === 'error' ? 'err' : L.state === 'ok' ? 'ok' : ''}">${L.state === 'running' ? IC.WAIT : L.state === 'ok' ? IC.CHECK : IC.CROSS} ${esc(L.msg)}</div>` : ''}
       </form>` : ''}
     </div>`;
   }
@@ -366,7 +368,7 @@
     const ms = p.status?.shutdown || [];
     if (!ms.length) return toast('No hay forma de apagarlo ahora');
     const needPw = m => m !== 'panel';
-    const body = `<p style="margin:0 0 12px">Se cerrarán las aplicaciones abiertas de <b>${esc(p.name)}</b> sin guardar. Para volver a encenderlo usa ⚡ Encender.</p>
+    const body = `<p style="margin:0 0 12px">Se cerrarán las aplicaciones abiertas de <b>${esc(p.name)}</b> sin guardar. Para volver a encenderlo usa <b>Encender</b>.</p>
       <div class="form">
         ${ms.length > 1 ? `<label class="full">Método<select name="method">${ms.map(m => `<option value="${m}">${esc(METHOD[m])}</option>`).join('')}</select></label>`
                         : `<input type="hidden" name="method" value="${ms[0]}"><div class="full hint">Método: <b>${esc(METHOD[ms[0]])}</b></div>`}
@@ -414,7 +416,7 @@
       <label class="full">Broadcast WoL<input name="broadcast" value="${v('broadcast')}" placeholder="por defecto el de la LAN (${esc((data.lan || '').replace(/\.0\/24$/, '.255'))})"></label>
     </div>`;
     const buttons = [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: edit ? 'Guardar' : ICON.PLUS + ' Agregar', value: true, submit: true }];
-    if (edit) buttons.unshift({ label: '🗑 Eliminar', cls: 'danger sm', left: true, action: async done => { done(false); delPc(p); } });
+    if (edit) buttons.unshift({ label: IC.TRASH + ' Eliminar', cls: 'danger sm', left: true, action: async done => { done(false); delPc(p); } });
     return modal({
       title: edit ? `Editar ${p.name}` : fromScan ? 'Agregar equipo encontrado' : 'Agregar PC', icon: edit ? ICON.EDIT : ICON.PLUS, body, buttons,
       onSubmit: async f => {
@@ -426,9 +428,9 @@
     });
   }
   async function delPc(p) {
-    const ok = await modal({ title: `¿Quitar ${p.name}?`, icon: '🗑', danger: true,
+    const ok = await modal({ title: `¿Quitar ${p.name}?`, icon: IC.TRASH, danger: true,
       body: `<p style="margin:0">Se quita de la lista de la Pi. No toca al equipo.</p>`,
-      buttons: [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: '🗑 Quitar', cls: 'danger', value: true, submit: true }],
+      buttons: [{ label: 'Cancelar', cls: 'ghost', value: false }, { label: IC.TRASH + ' Quitar', cls: 'danger', value: true, submit: true }],
       onSubmit: () => post('/api/pcs/delete', { id: p.id }).then(() => true) });
     if (ok) refresh();
   }
@@ -439,12 +441,12 @@
     let poll;
     const draw = s => {
       if (!$('scanList')) return;
-      if (s.state === 'running' || s.state === 'idle') { $('scanList').innerHTML = `<div class="empty">⏳ Haciendo ping a ${esc(data.lan)} y leyendo la tabla ARP… (unos segundos)</div>`; return; }
-      if (s.state === 'error') { $('scanList').innerHTML = `<div class="empty">✖ ${esc(s.msg)}</div>`; return; }
+      if (s.state === 'running' || s.state === 'idle') { $('scanList').innerHTML = `<div class="empty">${IC.WAIT} Haciendo ping a ${esc(data.lan)} y leyendo la tabla ARP… (unos segundos)</div>`; return; }
+      if (s.state === 'error') { $('scanList').innerHTML = `<div class="empty">${IC.CROSS} ${esc(s.msg)}</div>`; return; }
       $('scanList').innerHTML = s.hosts.map((h, i) => `<div class="srow">
         <div class="who"><b>${esc(h.name || h.ip)}</b> ${h.os === 'windows' ? '<span class="chip win">Windows</span>' : h.os === 'linux' ? '<span class="chip lin">Linux</span>' : ''}
           <div class="meta">${esc(h.ip)} · ${esc(h.mac || 'MAC desconocida')}${h.ports.length ? ' · ' + h.ports.map(x => ':' + x).join(' ') : ''}</div></div>
-        ${h.known ? '<span class="chip pan">ya en la lista</span>' : `<button type="button" class="sm" data-add="${i}">＋ Agregar</button>`}
+        ${h.known ? '<span class="chip pan">ya en la lista</span>' : `<button type="button" class="sm" data-add="${i}">${ICON.PLUS} Agregar</button>`}
       </div>`).join('') || '<div class="empty">No se encontró nada.</div>';
       $('scanList').querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
         const h = s.hosts[+b.dataset.add]; clearInterval(poll);
